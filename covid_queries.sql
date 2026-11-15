@@ -12,8 +12,6 @@
 --     insert duplicate rows (TRUNCATE TABLE first if you need to reload).
 -- =====================================================================
 
-
-
 CREATE TABLE covid_deaths_full (
     iso_code VARCHAR(20),
     continent VARCHAR(50),
@@ -139,7 +137,7 @@ SELECT
     location,
     MAX(total_cases) AS highest_total_cases
 FROM covid_deaths_full
-WHERE location NOT IN ('World')
+WHERE continent <> ''
 GROUP BY location
 ORDER BY highest_total_cases DESC;
 
