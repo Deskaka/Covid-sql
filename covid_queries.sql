@@ -1,3 +1,19 @@
+-- =====================================================================
+-- COVID-19 DATA ANALYSIS (MySQL 8)
+-- Schema:  covid_deaths
+-- Tables:  covid_deaths_full, covid_vaccinations
+--
+-- Notes
+--   * total_cases / total_deaths are RUNNING TOTALS. Use MAX() per
+--     country, never SUM().
+--   * Rows with a blank continent are aggregates (World, Europe, etc.),
+--     not countries. Country-level queries use: continent <> ''
+--   * Run the setup section once. Re-running the LOAD statements will
+--     insert duplicate rows (TRUNCATE TABLE first if you need to reload).
+-- =====================================================================
+
+
+
 CREATE TABLE covid_deaths_full (
     iso_code VARCHAR(20),
     continent VARCHAR(50),
