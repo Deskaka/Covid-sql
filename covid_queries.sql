@@ -305,23 +305,6 @@ FROM (
 ) AS t 
 ORDER BY t.total_cases DESC;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-;
-
 -- 12. Countries with a higher infection rate than India and China
 SELECT 
     location, 
@@ -486,6 +469,7 @@ FROM covid_vaccinations AS cv
 JOIN covid_deaths_full AS cdf
 	ON cdf.location = cv.location
     AND cdf.date = cv.date
+    WHERE cdf.continent <> ''
 GROUP BY cv.location
 ORDER BY vaccination_percentage DESC;
 
