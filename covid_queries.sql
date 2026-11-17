@@ -506,6 +506,8 @@ MAX(total_deaths) AS max_deaths,
 MAX(population) AS max_pop, 
 (MAX(total_deaths) / MAX(population)) * 100 AS death_rate
 FROM covid_deaths_full 
+WHERE continent <> ''
+AND population > 0
 GROUP BY location 
 ), 
 
