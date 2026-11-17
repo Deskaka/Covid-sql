@@ -276,22 +276,50 @@ HAVING country_infection_rate > global_avg
 ORDER BY country_infection_rate DESC;
 
 -- 11. Countries have less cases than AUS
-SELECT location, population, MAX(total_cases) AS total_cases,
-	(SELECT MAX(total_cases)
+SELECT 
+    t.country,
+    FORMAT(t.population, 0) AS population,
+    FORMAT(t.total_cases, 0) AS total_cases,
+    FORMAT(t.aus_cases, 0) AS aus_cases,
+    FORMAT(t.australia_population, 0) AS australia_population
+FROM (
+    SELECT 
+        location AS country, 
+        population, 
+        MAX(total_cases) AS total_cases,
+        (
+            SELECT MAX(total_cases)
+            FROM covid_deaths_full
+            WHERE location = 'Australia'
+        ) AS aus_cases,
+        (
+            SELECT MAX(population)
+            FROM covid_deaths_full
+            WHERE location = 'Australia'
+        ) AS australia_population
     FROM covid_deaths_full
-    WHERE location = 'Australia'
-    ) AS aus_cases,
-    
-    (SELECT MAX(population)
-    FROM covid_deaths_full
-	WHERE location = 'Australia'
-    ) AS autralia_population
-FROM covid_deaths_full
-WHERE continent <> ''
-AND population > 0
-GROUP BY location, population
-HAVING total_cases < aus_cases
-ORDER BY total_cases DESC
+    WHERE continent <> ''
+    AND population > 0
+    GROUP BY location, population
+    HAVING total_cases < aus_cases
+) AS t 
+ORDER BY t.total_cases DESC;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ;
 
 -- 12. Countries with a higher infection rate than India and China
