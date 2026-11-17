@@ -246,18 +246,19 @@ ORDER BY ten_percent_infected = 'NO',
 highest_infection_percentage DESC;
 
 
--- 9. Calculate deaths as a percentage of population for each country
--- Shows the highest total deaths for each country as a percentage of its population.
+-- 9. Calculate the case fatality rate for each country
+-- Shows each country's highest total deaths as a percentage of its
+-- highest total cases (deaths / cases, not deaths / population).
 SELECT 
     location, 
     MAX(total_cases) AS total_amount_cases, 
     MAX(total_deaths) AS highest_total_deaths, 
-    (MAX(total_deaths) / MAX(total_cases)) * 100 AS death_percentage_of_population
+    (MAX(total_deaths) / MAX(total_cases)) * 100 AS case_fatality_rate_percent
 FROM covid_deaths_full
 WHERE continent <> ''
 AND population > 0
 GROUP BY location
-ORDER BY death_percentage_of_population DESC;
+ORDER BY case_fatality_rate_percent DESC;
 
 -- 10. Countries with higher infection rate than global avg
 SELECT location, 
