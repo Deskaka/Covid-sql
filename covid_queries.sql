@@ -476,7 +476,10 @@ ORDER BY vaccination_percentage DESC;
 -- 20. Compare todays cases with yesterdays
 SELECT * FROM covid_vaccinations;
 
--- 21. Countries with above-average death rates
+-- 21. Countries with a high death rate (fixed cutoff)
+-- Labels a country 'Above Average Death' when deaths as a percentage of
+-- population exceed a fixed 0.15% cutoff. This is not a calculated
+-- average. The true average is calculated in the next query.
 WITH above_average_deaths AS (
 SELECT location, MAX(total_deaths) AS max_deaths, MAX(population) AS max_pop, 
 (MAX(total_deaths)/MAX(population)) * 100 AS death_rate, 
