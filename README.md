@@ -11,7 +11,7 @@ This project loads two COVID-19 datasets into MySQL and analyses them with SQL: 
 ```mermaid
 flowchart LR
     A["CSV files<br/>deaths + vaccinations"] --> B[("MySQL<br/>covid_deaths schema")]
-    B --> C["SQL analysis<br/>29 queries, 2 stored procedures"]
+    B --> C["SQL analysis<br/>25 queries incl. 2 stored procedures<br/>+ 4 data checks"]
     B --> D["Power BI report<br/>in progress"]
 ```
 
@@ -52,7 +52,7 @@ Example output of `CALL covid_risk('Australia,India,China', 2, 1.75);`
 ## Working on it
 
 ```
-├── covid_queries.sql   # Setup, data load, 29 queries, 2 stored procedures
+├── covid_queries.sql   # Setup, data load, 25 analysis queries (incl. 2 stored procedures), 4 data checks
 ├── .gitignore          # Excludes the CSV data files
 └── README.md
 ```
@@ -86,8 +86,7 @@ Then open a pull request on GitHub.
 
 ## Acknowledgements
 
-The dataset and the initial setup (finding the data and loading it into MySQL) come from the COVID-19 SQL portfolio project by 
-Alex The Analyst. The SQL analysis, the stored procedures and the Power BI report are my own work. Data from Our World in Data.
+The dataset and the initial setup (finding the data and loading it into MySQL) come from the COVID-19 SQL portfolio project by Alex The Analyst. I stopped following the video after the setup, and the queries, stored procedures and Power BI report are my own work. Data from Our World in Data.
 
 ## Author
 
