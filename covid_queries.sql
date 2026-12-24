@@ -668,6 +668,7 @@ JOIN covid_deaths_full AS cdf
     AND cdf.date = cv.date
 WHERE cdf.continent <> ''
 GROUP BY cv.location
+HAVING MAX(cv.total_vaccinations) IS NOT NULL
 ORDER BY vaccination_percentage DESC;
 
 
