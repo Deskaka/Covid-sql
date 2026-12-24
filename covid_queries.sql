@@ -8,8 +8,12 @@
 --     country, never SUM().
 --   * Rows with a blank continent are aggregates (World, Europe, etc.),
 --     not countries. Country-level queries use: continent <> ''
---   * Run the setup section once. Re-running the LOAD statements will
---     insert duplicate rows (TRUNCATE TABLE first if you need to reload).
+--   * The setup section empties each table before loading it, so it is
+--     safe to re-run.
+--   * Change the file paths in the two LOAD DATA statements to where
+--     your CSVs are saved. Local loading must be enabled on both the
+--     server (SET GLOBAL local_infile = 1) and the client
+--     (OPT_LOCAL_INFILE=1 in the Workbench connection settings).
 -- =====================================================================
 
 
@@ -130,14 +134,40 @@ SET GLOBAL local_infile = 1;
 SHOW VARIABLES LIKE 'local_infile';
 
 -- NOTE: change the file paths below to wherever your CSVs are saved.
+-- Dates in the deaths CSV are dd/mm/yyyy, so they are converted with STR_TO_DATE on load.
+TRUNCATE TABLE covid_deaths_full;
 LOAD DATA LOCAL INFILE '/path/to/CovidDeaths.csv'
 INTO TABLE covid_deaths_full
 FIELDS TERMINATED BY ','
 ENCLOSED BY '"'
 LINES TERMINATED BY '\n'
-IGNORE 1 ROWS;
+IGNORE 1 ROWS
+(    iso_code, continent, location, @date, total_cases, new_cases,
+    new_cases_smoothed, total_deaths, new_deaths, new_deaths_smoothed,
+    total_cases_per_million, new_cases_per_million,
+    new_cases_smoothed_per_million, total_deaths_per_million,
+    new_deaths_per_million, new_deaths_smoothed_per_million,
+    reproduction_rate, icu_patients, icu_patients_per_million,
+    hosp_patients, hosp_patients_per_million, weekly_icu_admissions,
+    weekly_icu_admissions_per_million, weekly_hosp_admissions,
+    weekly_hosp_admissions_per_million, new_tests, total_tests,
+    total_tests_per_thousand, new_tests_per_thousand, new_tests_smoothed,
+    new_tests_smoothed_per_thousand, positive_rate, tests_per_case,
+    tests_units, total_vaccinations, people_vaccinated,
+    people_fully_vaccinated, new_vaccinations, new_vaccinations_smoothed,
+    total_vaccinations_per_hundred, people_vaccinated_per_hundred,
+    people_fully_vaccinated_per_hundred, new_vaccinations_smoothed_per_million,
+    stringency_index, population, population_density, median_age,
+    aged_65_older, aged_70_older, gdp_per_capita, extreme_poverty,
+    cardiovasc_death_rate, diabetes_prevalence, female_smokers,
+    male_smokers, handwashing_facilities, hospital_beds_per_thousand,
+    life_expectancy, human_development_index)
+SET date = STR_TO_DATE(@date, '%d/%m/%Y');
+SHOW WARNINGS LIMIT 10;
 
 -- Dates in this file are dd/mm/yyyy, so they are converted with STR_TO_DATE.
+-- Blank cells in this file are loaded as NULL.
+TRUNCATE TABLE covid_vaccinations;
 LOAD DATA LOCAL INFILE '/path/to/CovidVaccinations.csv'
 INTO TABLE covid_vaccinations
 FIELDS TERMINATED BY ','
@@ -145,49 +175,61 @@ ENCLOSED BY '"'
 LINES TERMINATED BY '\r\n'
 IGNORE 1 ROWS
 (
-    iso_code,
-    continent,
-    location,
-    @date,
-    new_tests,
-    total_tests,
-    total_tests_per_thousand,
-    new_tests_per_thousand,
-    new_tests_smoothed,
-    new_tests_smoothed_per_thousand,
-    positive_rate,
-    tests_per_case,
+    iso_code, continent, location, @date,
+    @new_tests, @total_tests, @total_tests_per_thousand,
+    @new_tests_per_thousand, @new_tests_smoothed,
+    @new_tests_smoothed_per_thousand, @positive_rate, @tests_per_case,
     tests_units,
-    total_vaccinations,
-    people_vaccinated,
-    people_fully_vaccinated,
-    new_vaccinations,
-    new_vaccinations_smoothed,
-    total_vaccinations_per_hundred,
-    people_vaccinated_per_hundred,
-    people_fully_vaccinated_per_hundred,
-    new_vaccinations_smoothed_per_million,
-    stringency_index,
-    population_density,
-    median_age,
-    aged_65_older,
-    aged_70_older,
-    gdp_per_capita,
-    extreme_poverty,
-    cardiovasc_death_rate,
-    diabetes_prevalence,
-    female_smokers,
-    male_smokers,
-    handwashing_facilities,
-    hospital_beds_per_thousand,
-    life_expectancy,
-    human_development_index
+    @total_vaccinations, @people_vaccinated, @people_fully_vaccinated,
+    @new_vaccinations, @new_vaccinations_smoothed,
+    @total_vaccinations_per_hundred, @people_vaccinated_per_hundred,
+    @people_fully_vaccinated_per_hundred,
+    @new_vaccinations_smoothed_per_million, @stringency_index,
+    @population_density, @median_age, @aged_65_older, @aged_70_older,
+    @gdp_per_capita, @extreme_poverty, @cardiovasc_death_rate,
+    @diabetes_prevalence, @female_smokers, @male_smokers,
+    @handwashing_facilities, @hospital_beds_per_thousand,
+    @life_expectancy, @human_development_index
 )
-SET date = STR_TO_DATE(@date, '%d/%m/%Y');
+SET date = STR_TO_DATE(@date, '%d/%m/%Y'),
+    new_tests = NULLIF(@new_tests, ''),
+    total_tests = NULLIF(@total_tests, ''),
+    total_tests_per_thousand = NULLIF(@total_tests_per_thousand, ''),
+    new_tests_per_thousand = NULLIF(@new_tests_per_thousand, ''),
+    new_tests_smoothed = NULLIF(@new_tests_smoothed, ''),
+    new_tests_smoothed_per_thousand = NULLIF(@new_tests_smoothed_per_thousand, ''),
+    positive_rate = NULLIF(@positive_rate, ''),
+    tests_per_case = NULLIF(@tests_per_case, ''),
+    total_vaccinations = NULLIF(@total_vaccinations, ''),
+    people_vaccinated = NULLIF(@people_vaccinated, ''),
+    people_fully_vaccinated = NULLIF(@people_fully_vaccinated, ''),
+    new_vaccinations = NULLIF(@new_vaccinations, ''),
+    new_vaccinations_smoothed = NULLIF(@new_vaccinations_smoothed, ''),
+    total_vaccinations_per_hundred = NULLIF(@total_vaccinations_per_hundred, ''),
+    people_vaccinated_per_hundred = NULLIF(@people_vaccinated_per_hundred, ''),
+    people_fully_vaccinated_per_hundred = NULLIF(@people_fully_vaccinated_per_hundred, ''),
+    new_vaccinations_smoothed_per_million = NULLIF(@new_vaccinations_smoothed_per_million, ''),
+    stringency_index = NULLIF(@stringency_index, ''),
+    population_density = NULLIF(@population_density, ''),
+    median_age = NULLIF(@median_age, ''),
+    aged_65_older = NULLIF(@aged_65_older, ''),
+    aged_70_older = NULLIF(@aged_70_older, ''),
+    gdp_per_capita = NULLIF(@gdp_per_capita, ''),
+    extreme_poverty = NULLIF(@extreme_poverty, ''),
+    cardiovasc_death_rate = NULLIF(@cardiovasc_death_rate, ''),
+    diabetes_prevalence = NULLIF(@diabetes_prevalence, ''),
+    female_smokers = NULLIF(@female_smokers, ''),
+    male_smokers = NULLIF(@male_smokers, ''),
+    handwashing_facilities = NULLIF(@handwashing_facilities, ''),
+    hospital_beds_per_thousand = NULLIF(@hospital_beds_per_thousand, ''),
+    life_expectancy = NULLIF(@life_expectancy, ''),
+    human_development_index = NULLIF(@human_development_index, '');
+
 
 -- Quick look at both tables after loading.
 SELECT * FROM covid_deaths_full LIMIT 100;
 SELECT * FROM covid_vaccinations LIMIT 100;
+
 
 
 -- =====================================================================
@@ -715,23 +757,26 @@ SELECT 'covid_vaccinations', COUNT(*) FROM covid_vaccinations;
 
 
 -- 27. Duplicate check
--- Each location and date should appear once. Any rows returned are
--- duplicates, usually from loading the CSV twice.
-SELECT location, date, COUNT(*) AS copies
+-- Each location and date should appear once per table. Expect 0 rows.
+SELECT 'covid_deaths_full' AS table_name, location, date, COUNT(*) AS copies
 FROM covid_deaths_full
 GROUP BY location, date
 HAVING COUNT(*) > 1
-LIMIT 10;
+UNION ALL
+SELECT 'covid_vaccinations', location, date, COUNT(*)
+FROM covid_vaccinations
+GROUP BY location, date
+HAVING COUNT(*) > 1;
 
 
 -- 28. Territories that show 0% infection
--- Checks whether these places have missing or zero case counts in the
--- source data (which explains their 0.00% infection rate).
+-- The deaths CSV records missing values as 0, so these places have a
+-- maximum total_cases of 0 in the source data (hence 0.00% infection).
 SELECT 
     location, 
     MAX(total_cases) AS max_total_cases
 FROM covid_deaths_full
-WHERE location IN ('Hong Kong', 'Macao', 'Jersey')
+WHERE location IN ('Hong Kong', 'Macao', 'Jersey', 'Gibraltar')
 GROUP BY location;
 
 
@@ -739,3 +784,14 @@ GROUP BY location;
 -- Run this to compare with the Power BI risk table. Expected rows:
 -- India (Low / Low), Australia (Low / High), China (Low / High).
 CALL covid_deaths.covid_risk('Australia,India,China', 2, 1.75);
+
+-- 30. Reconciliation checks against the source data
+-- The World row's highest total_cases should be 151,399,480, and the
+-- sum of new_cases across country rows should be 150,574,977.
+SELECT MAX(total_cases) AS world_total_cases
+FROM covid_deaths_full
+WHERE location = 'World';
+
+SELECT SUM(new_cases) AS country_new_cases
+FROM covid_deaths_full
+WHERE continent <> '';
