@@ -30,6 +30,8 @@ Example output of `CALL covid_risk('Australia,India,China', 2, 1.75);`
 * **Files used:** `CovidDeaths.csv` and `CovidVaccinations.csv`, an older snapshot of that dataset, taken from [the COVID-19 SQL portfolio project by Alex The Analyst](https://www.youtube.com/watch?v=qfyynHBFOsM&list=PLUaB-1hjhk8H48Pj32z4GZgGWyylqv85f).
 * **Latest data:** [OWID data catalog (CSV)](https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv). It runs later than the snapshot used here, so results will differ.
 * **Date range:** 2020-01-01 to 2021-04-30
+* The vaccinations CSV leaves missing values blank, and they are loaded as NULL. The deaths CSV records missing values as 0, so territories with no recorded cases show 0%.
+* Dates in both CSV files are dd/mm/yyyy and are converted on load.
 * Rows with a blank `continent` are aggregates (World, continents), not countries.
 * `total_cases` and `total_deaths` are running totals, so use `MAX()` per country, never `SUM()`.
 * The CSV files are not included in this repository (excluded by `.gitignore`).
@@ -40,9 +42,10 @@ Example output of `CALL covid_risk('Australia,India,China', 2, 1.75);`
 
 1. Open `covid_queries.sql` in Workbench.
 2. In the two `LOAD DATA LOCAL INFILE` statements, change the file paths to where your CSVs are saved. The current paths point at a personal Downloads folder.
-3. Run the **setup section** once. It creates the `covid_deaths` database and both tables, then loads the data. Running it again duplicates rows.
-4. Run the rest of the script query by query. Queries 1 to 29 are numbered and commented.
-5. Try the stored procedure:
+3. Enable local loading on both sides: run SET GLOBAL local_infile = 1; and add OPT_LOCAL_INFILE=1 under Advanced in your Workbench connection settings.
+4. Run the **setup section** once. It creates the `covid_deaths` database and both tables, then loads the data. Running it again duplicates rows.
+5. Run the rest of the script query by query. Queries 1 to 29 are numbered and commented.
+6. Try the stored procedure:
    ```sql
    USE covid_deaths;
    CALL covid_risk(NULL, 2, 1);
@@ -52,7 +55,7 @@ Example output of `CALL covid_risk('Australia,India,China', 2, 1.75);`
 ## Working on it
 
 ```
-├── covid_queries.sql   # Setup, data load, 25 analysis queries (incl. 2 stored procedures), 4 data checks
+├── covid_queries.sql   # Setup, data load, 25 analysis queries (incl. 2 stored procedures), 5 data checks
 ├── .gitignore          # Excludes the CSV data files
 └── README.md
 ```
