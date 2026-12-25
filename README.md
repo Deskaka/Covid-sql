@@ -41,7 +41,7 @@ Example output of `CALL covid_risk('Australia,India,China', 2, 1.75);`
 **You need:** MySQL 8 and MySQL Workbench, plus the two CSV files (`CovidDeaths.csv` and `CovidVaccinations.csv`).
 
 1. Open `covid_queries.sql` in Workbench.
-2. In the two `LOAD DATA LOCAL INFILE` statements, change the file paths to where your CSVs are saved. The current paths point at a personal Downloads folder.
+2. In the two `LOAD DATA LOCAL INFILE` statements, change the file paths to where your CSVs are saved. The file paths are placeholders and should be updated to match the location of your CSV files.
 3. Enable local loading on both sides: run SET GLOBAL local_infile = 1; and add OPT_LOCAL_INFILE=1 under Advanced in your Workbench connection settings.
 4. Run the **setup section** once. It creates the `covid_deaths` database and both tables, then loads the data. Running it again duplicates rows.
 5. Run the rest of the script query by query. Queries 1 to 29 are numbered and commented.
